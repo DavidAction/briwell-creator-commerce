@@ -89,4 +89,21 @@ REA(Reverse Engineer Anything, github.com/morluto/rea, MIT): 코딩 에이전트
 
 - REA 공식 README·설치 가이드·면책 조항: github.com/morluto/rea, rea.tools/get-started
 - REA 공식 케이스 스터디(질문 → 증거 → 검증의 모범 사례): rea.tools/showcase (Notion 복사 흐름 추적, Aegis 인증코드 재구현, DX-Ball 3,205건 대조 검증 등)
-<!-- STUDY_VIDEOS -->
+- 학습 영상 (Gemini로 직접 시청·평가해 고른 것, 2026-12):
+  1. REA + Claude Code Reverse Engineered a Real App in 22 Minutes — youtube.com/watch?v=adElWDUZQ_Q (9분, 7.5/10). 오픈소스 Bruno 앱을 5개 질문으로 분석하고 실제 네트워크·소스와 교차 검증하는 엔드투엔드 케이스. "REA는 마법이 아니라 Ghidra 등의 래퍼" 같은 정직한 한계 설명.
+  2. This GitHub Repo Lets Claude Reverse Engineer Apps — youtube.com/watch?v=osWip866vms (8분, 6.5/10). Notion 복사 IPC 추적, DX-Ball 디컴파일 오류를 어셈블리로 바로잡기, "한 프롬프트로 앱 복제는 불가능", 서버 코드는 분석 불가.
+  3. How to Reverse-Engineer an App With AI (Step by Step) — youtube.com/watch?v=EOthNwEBP6c (10분, 4.5/10이지만 사용법은 가장 정확). `--dry-run` 설치 점검, `rea doctor`, `analyze-javascript-application`, `inspect-artifact`, 한계·미확인 출력 필터.
+  4. 도그냥식 역기획: 에어비앤비 역기획 발표 — youtube.com/watch?v=sphrrLyadmo (19분, 6.0/10). 기술 도구는 없지만 비전 분석 → 문제(갭) 정의 → 타 도메인 벤치마킹 → MVP 롤아웃 → 지표까지 완결된 역기획 케이스.
+  - 제외: Spotify 클론 영상(daI8Jpvqw5o, 과정 생략·결과 쇼케이스), REA 비교 실험 영상(nL9MmtrdcC8, 광고 비중 약 20%).
+
+## 7. 학습 자료에서 가져온 작업 원칙
+
+- **지도 먼저(Map-first)**: 코드를 무작위로 읽지 말고 파일 트리·창·라우트·IPC 메시지·엔드포인트 지도를 먼저 만든 뒤 질문과 관련된 경로로 좁힌다.
+- **기본 점검 5문항**(기술 분석 시작점): ① 어떤 외부 서버에 언제 연결하나 ② 텔레메트리를 보내나, 정확히 무엇을 ③ 기본으로 꺼져 있거나 숨겨진 기능은 ④ 디스크에 무엇을 저장하나 ⑤ 일반 사용자가 놀랄 동작은. 답마다 증거.
+- **예측 후 검증(Predict-then-check)**: 정적 분석 결론은 가설이다. 입력→출력 예측을 먼저 적고, 실행·테스트·네트워크 관찰로 맞는지 확인한다. 확인 못 했으면 "추론"으로 남긴다.
+- **디컴파일러를 믿지 않는다**: 의사코드가 이상하면(인자 누락 등) 어셈블리·호출 규약으로 교차 확인한다.
+- **넘겨받는 지점까지 추적**: IPC·메시지 처리는 첫 핸들러에서 멈추지 말고 워커·메인 프로세스·채널로 넘어가는 두 번째 경로까지 따라간다.
+- **한계 질문을 항상 한다**: "증명하지 못한 것 목록을 줘", "이전 버전과 비교해 줘". 원격 서버 코드·암호화된 트래픽 내용·번들 외부 라이브러리는 볼 수 없음을 명시한다.
+- **설치는 미리보기부터**: `npx -y rea-agents@latest setup --dry-run --client <agent>`로 변경 내용을 확인한 뒤 적용하고, `rea doctor`로 준비 상태를 점검한다. 가짜 저장소·패키지에 주의(공식 출처만).
+- **역기획 사고 순서**: 대상의 미션·창업자 발언에서 핵심 키워드 → 실제 기능·정책이 그것을 지원하는지 대조해 **갭**을 문제로 정의 → 양면 플랫폼이면 공급자/수요자 기능 대칭성 점검 → 같은 메커니즘을 잘 구현한 **다른 업종** 서비스의 루프를 추상화해 참고 → 개선안은 **MVP 단계 롤아웃**과 선행 지표/최종 비즈니스 지표를 나눠 제시.
+- **설명이 아니라 분석**: 화면 나열로 끝내지 않는다. 모든 관찰 뒤에 "왜 이렇게 했나 / 무엇을 얻고 잃나"를 붙인다.
